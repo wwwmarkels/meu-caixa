@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1730">
+<title>Meu caixa</title>
+<style>
+  :root{
+    --bg:#0a1730; --bg2:#0e2044; --card:#12295a; --card2:#173266; --line:#244179;
+    --tx:#eaf0ff; --mut:#93a6cf; --ac:#4f8cff; --ac2:#22d3ee;
+    --ok:#34d399; --bad:#fb7185; --warn:#fbbf24;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:var(--bg)}
+  body{margin:0;color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(1200px 500px at 50% -150px,#16356f 0%,var(--bg) 60%) no-repeat,var(--bg);
+    min-height:100vh;padding:18px 16px 96px;max-width:720px;margin-inline:auto}
+  h1{font-size:15px;font-weight:600;color:var(--mut);margin:0 0 14px;letter-spacing:.3px}
+  h2{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 12px;text-transform:uppercase;letter-spacing:.8px}
+  section[hidden]{display:none}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .hero{background:linear-gradient(135deg,#1d4ed8 0%,#1e3a8a 60%,#172554 100%);border:0;padding:22px 20px}
+  .hero small{color:#bfd3ff;font-size:13px}
+  .hero .big{font-size:40px;font-weight:700;letter-spacing:-1px;margin:2px 0 0;line-height:1.1}
+  .hero .sub{margin-top:10px;font-size:13px;color:#cfe0ff}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .grid .card{margin:0;padding:14px}
+  .grid small{color:var(--mut);font-size:12px;display:block}
+  .grid b{font-size:20px;display:block;margin-top:2px}
+  .pos{color:var(--ok)}.neg{color:var(--bad)}.warn{color:var(--warn)}
+
+  input,select,button{font:inherit;color:var(--tx);border-radius:12px;border:1px solid var(--line);background:var(--bg2);padding:12px;width:100%}
+  input::placeholder{color:#6f84b3}
+  input:focus,select:focus{outline:2px solid var(--ac);border-color:transparent}
+  button{background:var(--ac);border:0;font-weight:600;cursor:pointer}
+  button:active{transform:scale(.98)}
+  button.sec{background:transparent;border:1px solid var(--line);font-weight:500}
+  button.x{width:auto;padding:4px 10px;background:transparent;color:var(--bad);border:1px solid var(--line);font-weight:500}
+  form{display:grid;gap:10px}
+  .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label.l{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
+
+  ul{list-style:none;margin:0;padding:0}
+  li{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+  li:first-child{border-top:0}
+  .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .d{flex:1;min-width:0}
+  .d b{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .d span{color:var(--mut);font-size:12px}
+  .daytitle{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;padding:12px 0 2px}
+  .empty{color:var(--mut);text-align:center;padding:14px 0;font-size:14px}
+  .tag{width:auto;padding:4px 10px;font-size:12px;border-radius:99px;font-weight:600;border:0}
+  .tag.rec{background:rgba(52,211,153,.18);color:var(--ok)}
+  .tag.ar{background:rgba(251,191,36,.18);color:var(--warn)}
+
+  .chartwrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .legend{flex:1;min-width:150px;display:grid;gap:7px;font-size:14px}
+  .legend div{display:flex;align-items:center;gap:8px}
+  .legend i{width:10px;height:10px;border-radius:3px;display:block;flex:none}
+  .legend span{margin-left:auto;color:var(--mut)}
+  svg{display:block;max-width:100%}
+  .note{color:var(--mut);font-size:12px;margin-top:10px}
+  .verdict{border-radius:14px;padding:12px 14px;font-size:14px;margin-top:10px}
+  .verdict.ok{background:rgba(52,211,153,.14);color:var(--ok)}
+  .verdict.mid{background:rgba(251,191,36,.14);color:var(--warn)}
+  .verdict.no{background:rgba(251,113,133,.14);color:var(--bad)}
+  .row{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+  .row:first-of-type{border-top:0}
+  .row span:first-child{color:var(--mut)}
+  .check{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+  .check input{width:20px;height:20px;padding:0;accent-color:var(--ac)}
+
+  /* calculadora */
+  .disp{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:right;margin-bottom:12px;min-height:84px}
+  .disp .ex{color:var(--mut);font-size:15px;min-height:22px;word-break:break-all}
+  .disp .res{font-size:34px;font-weight:700;letter-spacing:-.5px}
+  .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .keys button{padding:16px 0;font-size:20px;background:var(--card2);font-weight:500}
+  .keys button.op{background:#1e3a8a;color:#cfe0ff}
+  .keys button.eq{background:var(--ac);color:#fff}
+  .keys button.fn{background:transparent;border:1px solid var(--line);color:var(--mut)}
+
+  nav{position:fixed;left:0;right:0;bottom:0;background:rgba(10,23,48,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:2px;z-index:5}
+  nav button{width:auto;flex:1;max-width:110px;background:transparent;color:var(--mut);font-size:11px;font-weight:500;padding:6px 0;border-radius:12px;display:grid;gap:2px;justify-items:center}
+  nav button span{font-size:19px;line-height:1}
+  nav button.on{color:#fff;background:rgba(79,140,255,.18)}
+</style>
+</head>
+<body>
+<h1>MEU CAIXA</h1>
+
+<!-- INÍCIO -->
+<section id="t-inicio">
+  <div class="card hero">
+    <small>Dinheiro na mão agora</small>
+    <div class="big" id="naMao">R$ 0,00</div>
+    <div class="sub" id="heroSub"></div>
+  </div>
+  <div class="grid">
+    <div class="card"><small>Ainda a receber</small><b id="aReceber" class="pos">R$ 0,00</b></div>
+    <div class="card"><small>Sobra depois do DAS</small><b id="sobra">R$ 0,00</b></div>
+    <div class="card"><small>Já gastei</small><b id="gasto" class="neg">R$ 0,00</b></div>
+    <div class="card"><small>Posso gastar por dia</small><b id="porDia">R$ 0,00</b></div>
+  </div>
+
+  <div class="card">
+    <h2>Novo gasto</h2>
+    <form id="fGasto">
+      <div class="r2">
+        <input id="gValor" inputmode="decimal" placeholder="Valor" required>
+        <input id="gData" type="date" required>
+      </div>
+      <input id="gDesc" placeholder="O que foi?" required>
+      <select id="gCat"></select>
+      <button>Adicionar gasto</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Para onde vai o dinheiro</h2>
+    <div class="chartwrap" id="donut"></div>
+  </div>
+  <div class="card">
+    <h2>Gastos dos últimos 7 dias</h2>
+    <div id="bars"></div>
+  </div>
+</section>
+
+<!-- GASTOS -->
+<section id="t-gastos" hidden>
+  <div class="card"><h2>Todos os gastos</h2><div id="listaGastos"></div></div>
+</section>
+
+<!-- ENTRADAS -->
+<section id="t-entradas" hidden>
+  <div class="card">
+    <h2>Dinheiro que tenho e que vou receber</h2>
+    <ul id="listaEntradas"></ul>
+    <div class="note">Toque no status para alternar entre "A receber" e "Recebido".</div>
+  </div>
+  <div class="card">
+    <h2>Nova entrada</h2>
+    <form id="fEntrada">
+      <input id="eDesc" placeholder="O que é? (ex: Freela)" required>
+      <div class="r2">
+        <input id="eValor" inputmode="decimal" placeholder="Valor" required>
+        <input id="eData" type="date" required>
+      </div>
+      <select id="eStatus"><option>A receber</option><option>Recebido</option></select>
+      <button>Adicionar entrada</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Backup</h2>
+    <div class="r2" style="grid-template-columns:repeat(3,1fr)">
+      <button class="sec" id="bExp" type="button">Exportar</button>
+      <button class="sec" id="bImp" type="button">Importar</button>
+      <button class="sec" id="bZero" type="button">Zerar</button>
+    </div>
+    <input type="file" id="file" accept="application/json" hidden>
+    <div class="note">Seus dados ficam só neste navegador, neste aparelho. Exporte um backup de vez em quando.</div>
+  </div>
+</section>
+
+<!-- PREVISÃO -->
+<section id="t-previsao" hidden>
+  <div class="card">
+    <h2>Como seu saldo deve andar</h2>
+    <div id="projChart"></div>
+    <div class="note" id="projNote"></div>
+  </div>
+  <div class="card">
+    <h2>Premissas</h2>
+    <div class="r2">
+      <div><label class="l">Reserva do DAS MEI</label><input id="das" inputmode="decimal" placeholder="0,00"></div>
+      <div><label class="l">Gasto por dia (vazio = automático)</label><input id="burn" inputmode="decimal" placeholder="automático"></div>
+    </div>
+    <div class="check" style="margin-top:12px"><input type="checkbox" id="useDas"><label for="useDas">Separar a reserva do DAS do meu saldo</label></div>
+    <div class="note" id="burnNote"></div>
+  </div>
+  <div class="card">
+    <h2>Previsões</h2>
+    <div id="previsoes"></div>
+  </div>
+  <div class="card">
+    <h2>Próximos recebimentos</h2>
+    <ul id="proximos"></ul>
+  </div>
+</section>
+
+<!-- CALCULADORA -->
+<section id="t-calc" hidden>
+  <div class="card">
+    <h2>Calculadora</h2>
+    <div class="disp"><div class="ex" id="cEx"></div><div class="res" id="cRes">0</div></div>
+    <div class="keys" id="keys"></div>
+    <button id="cUsar" type="button" class="sec" style="margin-top:12px">Lançar resultado como gasto</button>
+  </div>
+  <div class="card">
+    <h2>Posso gastar?</h2>
+    <input id="simValor" inputmode="decimal" placeholder="Quanto custa? (ex: 250)">
+    <div id="simOut"></div>
+  </div>
+</section>
+
+<nav id="nav"></nav>
+
+<script>
+const KEY = "caixa-v1";
+const CATS = {"Alimentação":"#4f8cff","Transporte":"#22d3ee","Moradia":"#a78bfa","Contas":"#34d399","Imposto MEI":"#fb7185","Lazer":"#fbbf24","Outros":"#94a3b8"};
+const $ = id => document.getElementById(id);
+const brl = n => n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const pad = n => String(n).padStart(2,"0");
+const iso = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const toDate = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
+const today = () => { const d = new Date(); return new Date(d.getFullYear(),d.getMonth(),d.getDate()); };
+const addDays = (d,n) => new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const diffDays = (a,b) => Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);
+const fmtD = d => pad(d.getDate())+"/"+pad(d.getMonth()+1);
+const fmtDY = s => s.split("-").reverse().join("/");
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const el = (t,c,x) => { const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
+
+function parseValor(s){
+  s = String(s).replace(/R\$|\s/g,"");
+  if (s.includes(",")) s = s.replace(/\./g,"").replace(",",".");
+  const n = parseFloat(s);
+  return isNaN(n) ? null : Math.round(n*100)/100;
+}
+const inputVal = n => n ? String(n).replace(".",",") : "";
+
+let db = load();
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY));
+    if(d && Array.isArray(d.entradas) && Array.isArray(d.gastos))
+      return {entradas:d.entradas,gastos:d.gastos,das:Number(d.das)||0,burn:Number(d.burn)||0,useDas:d.useDas!==false};
+  }catch(e){}
+  return {entradas:[],gastos:[],das:0,burn:0,useDas:true};
+}
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){alert("Não consegui salvar neste navegador.");} render(); }
+
+/* ---------- cálculos ---------- */
+function stats(){
+  const rec = db.entradas.filter(e=>e.status==="Recebido").reduce((s,e)=>s+e.valor,0);
+  const arec = db.entradas.filter(e=>e.status==="A receber").reduce((s,e)=>s+e.valor,0);
+  const gasto = db.gastos.reduce((s,g)=>s+g.valor,0);
+  const naMao = rec-gasto;
+  return {rec,arec,gasto,naMao,total:naMao+arec};
+}
+function autoBurn(){
+  if(!db.gastos.length) return 0;
+  const t = today(), ini = addDays(t,-13);
+  const janela = db.gastos.filter(g=>toDate(g.data)>=ini);
+  if(!janela.length) return 0;
+  const primeiro = db.gastos.reduce((m,g)=>g.data<m?g.data:m,db.gastos[0].data);
+  const dias = Math.max(1,Math.min(14,diffDays(toDate(primeiro),t)+1));
+  return janela.reduce((s,g)=>s+g.valor,0)/dias;
+}
+const burn = () => db.burn>0 ? db.burn : autoBurn();
+
+function simulate(){
+  const s = stats(), t = today();
+  const fimProx = new Date(t.getFullYear(),t.getMonth()+2,0);
+  const H = Math.min(150,Math.max(45,diffDays(t,fimProx)));
+  const b = burn();
+  let bal = s.naMao-(db.useDas?db.das:0);
+  const pts = [], eventos = [];
+  for(let i=0;i<=H;i++){
+    const d = addDays(t,i), k = iso(d);
+    if(i>0) bal -= b;
+    db.entradas.filter(e=>e.status==="A receber" && (i===0 ? e.data<=k : e.data===k)).forEach(e=>{
+      bal += e.valor; eventos.push({i,valor:e.valor,desc:e.desc});
+    });
+    pts.push({i,d,bal});
+  }
+  return {pts,eventos,H,b};
+}
+
+/* ---------- gráficos (SVG) ---------- */
+function donut(){
+  const box = $("donut"); box.innerHTML = "";
+  const por = {}; db.gastos.forEach(g=>por[g.cat]=(por[g.cat]||0)+g.valor);
+  const total = Object.values(por).reduce((a,b)=>a+b,0);
+  if(!total){ box.appendChild(el("div","empty","Quando você lançar gastos, o gráfico aparece aqui.")); return; }
+  const itens = Object.entries(por).sort((a,b)=>b[1]-a[1]);
+  let off = 25, arcs = "";
+  itens.forEach(([c,v])=>{
+    const p = v/total*100;
+    arcs += `<circle cx="21" cy="21" r="15.9155" fill="none" stroke="${CATS[c]||"#94a3b8"}" stroke-width="5.5" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${off}"/>`;
+    off -= p;
+  });
+  const svg = `<svg width="150" height="150" viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#0e2044" stroke-width="5.5"/>${arcs}
+    <text x="21" y="20.5" text-anchor="middle" fill="#93a6cf" font-size="2.6">total</text>
+    <text x="21" y="25" text-anchor="middle" fill="#eaf0ff" font-size="3.6" font-weight="700">${brl(total).replace(/ /g," ")}</text></svg>`;
+  const w = el("div"); w.innerHTML = svg; box.appendChild(w);
+  const lg = el("div","legend");
+  itens.forEach(([c,v])=>{
+    const d = el("div"); const i = el("i"); i.style.background = CATS[c]||"#94a3b8";
+    d.append(i, document.createTextNode(c)); d.appendChild(el("span",null,brl(v))); lg.appendChild(d);
+  });
+  box.appendChild(lg);
+}
+
+function bars(){
+  const t = today(), dias = [];
+  for(let i=6;i>=0;i--){ const d = addDays(t,-i), k = iso(d);
+    dias.push({d,v:db.gastos.filter(g=>g.data===k).reduce((s,g)=>s+g.valor,0)}); }
+  const max = Math.max(...dias.map(x=>x.v),1);
+  const W=340,H=150,bw=30,gap=(W-bw*7)/8,base=118,top=26;
+  const nomes = ["dom","seg","ter","qua","qui","sex","sáb"];
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  dias.forEach((x,i)=>{
+    const h = x.v/max*(base-top), px = gap+i*(bw+gap);
+    s += `<rect x="${px}" y="${base-Math.max(h,x.v?3:0)}" width="${bw}" height="${Math.max(h,x.v?3:0)}" rx="7" fill="${i===6?"#4f8cff":"#2c4f96"}"/>`;
+    if(x.v) s += `<text x="${px+bw/2}" y="${base-h-6}" text-anchor="middle" font-size="10" fill="#cfe0ff">${Math.round(x.v)}</text>`;
+    s += `<text x="${px+bw/2}" y="${base+16}" text-anchor="middle" font-size="11" fill="#93a6cf">${nomes[x.d.getDay()]}</text>`;
+    s += `<text x="${px+bw/2}" y="${base+30}" text-anchor="middle" font-size="9" fill="#6f84b3">${fmtD(x.d)}</text>`;
+  });
+  $("bars").innerHTML = s+"</svg>";
+}
+
+function projChart(sim){
+  const {pts,eventos} = sim;
+  const W=340,H=210,L=44,R=12,T=14,B=30;
+  const vals = pts.map(p=>p.bal);
+  let mn = Math.min(...vals,0), mx = Math.max(...vals,1);
+  const pad2 = (mx-mn)*.08; mx += pad2; if(mn<0) mn -= pad2;
+  const X = i => L+i/(pts.length-1)*(W-L-R);
+  const Y = v => T+(1-(v-mn)/(mx-mn))*(H-T-B);
+  const line = pts.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(p.bal).toFixed(1)).join(" ");
+  const area = line+` L${X(pts.length-1)} ${Y(Math.max(mn,0))} L${X(0)} ${Y(Math.max(mn,0))} Z`;
+  const short = v => Math.abs(v)>=1000 ? (v/1000).toFixed(1).replace(".",",")+"k" : Math.round(v);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8cff" stop-opacity=".45"/><stop offset="1" stop-color="#4f8cff" stop-opacity="0"/></linearGradient></defs>`;
+  for(let k=0;k<=3;k++){ const v = mn+(mx-mn)*k/3, y = Y(v);
+    s += `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#244179" stroke-width=".6"/><text x="${L-6}" y="${y+3}" text-anchor="end" font-size="9" fill="#93a6cf">${short(v)}</text>`; }
+  if(mn<0) s += `<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#fb7185" stroke-width="1" stroke-dasharray="4 3"/>`;
+  s += `<path d="${area}" fill="url(#g)"/><path d="${line}" fill="none" stroke="#4f8cff" stroke-width="2.4" stroke-linejoin="round"/>`;
+  eventos.forEach(e=>{ s += `<circle cx="${X(e.i)}" cy="${Y(pts[e.i].bal)}" r="4" fill="#34d399" stroke="#0a1730" stroke-width="1.5"/>`; });
+  [0,Math.floor((pts.length-1)/2),pts.length-1].forEach((i,k)=>{
+    s += `<text x="${X(i)}" y="${H-10}" text-anchor="${k===0?"start":k===2?"end":"middle"}" font-size="10" fill="#93a6cf">${fmtD(pts[i].d)}</text>`; });
+  $("projChart").innerHTML = s+"</svg>";
+}
+
+/* ---------- render ---------- */
+function render(){
+  const s = stats();
+  $("naMao").textContent = brl(s.naMao);
+  $("naMao").style.color = s.naMao<0 ? "#fecdd3" : "";
+  $("aReceber").textContent = brl(s.arec);
+  const sobra = s.total-db.das;
+  $("sobra").textContent = brl(sobra); $("sobra").className = sobra<0?"neg":"";
+  $("gasto").textContent = brl(s.gasto);
+  $("heroSub").textContent = "Previsto no total: "+brl(s.total);
+
+  const futuras = db.entradas.filter(e=>e.status==="A receber").sort((a,b)=>a.data.localeCompare(b.data));
+  const prox = futuras[0], t = today();
+  if(prox && s.naMao>0){
+    const dias = Math.max(1,diffDays(t,toDate(prox.data)));
+    $("porDia").textContent = brl(s.naMao/dias);
+  } else $("porDia").textContent = "—";
+
+  donut(); bars();
+
+  // gastos agrupados por dia
+  const lg = $("listaGastos"); lg.innerHTML = "";
+  const gastos = [...db.gastos].sort((a,b)=>b.data.localeCompare(a.data)||b.id.localeCompare(a.id));
+  if(!gastos.length) lg.appendChild(el("div","empty","Nenhum gasto ainda."));
+  let dia = null, ul = null;
+  gastos.forEach(g=>{
+    if(g.data!==dia){
+      dia = g.data;
+      const tot = db.gastos.filter(x=>x.data===dia).reduce((a,x)=>a+x.valor,0);
+      const h = el("div","daytitle"); h.append(el("span",null,fmtDY(dia)),el("span",null,brl(tot))); lg.appendChild(h);
+      ul = el("ul"); lg.appendChild(ul);
+    }
+    const li = el("li"), dot = el("i","dot"); dot.style.background = CATS[g.cat]||"#94a3b8";
+    const d = el("div","d"); d.append(el("b",null,g.desc),el("span",null,g.cat));
+    const v = el("span","neg","− "+brl(g.valor));
+    const x = el("button","x","✕");
+    x.onclick = ()=>{ if(confirm("Apagar este gasto?")){ db.gastos = db.gastos.filter(i=>i.id!==g.id); save(); } };
+    li.append(dot,d,v,x); ul.appendChild(li);
+  });
+
+  // entradas
+  const le = $("listaEntradas"); le.innerHTML = "";
+  const ent = [...db.entradas].sort((a,b)=>a.data.localeCompare(b.data));
+  if(!ent.length) le.appendChild(el("div","empty","Nenhuma entrada ainda."));
+  ent.forEach(e=>{
+    const li = el("li"), d = el("div","d"); d.append(el("b",null,e.desc),el("span",null,fmtDY(e.data)));
+    const tag = el("button","tag "+(e.status==="Recebido"?"rec":"ar"),e.status);
+    tag.onclick = ()=>{ e.status = e.status==="Recebido"?"A receber":"Recebido"; save(); };
+    const v = el("span","pos",brl(e.valor));
+    const x = el("button","x","✕");
+    x.onclick = ()=>{ if(confirm("Apagar esta entrada?")){ db.entradas = db.entradas.filter(i=>i.id!==e.id); save(); } };
+    li.append(d,tag,v,x); le.appendChild(li);
+  });
+
+  // previsão
+  const sim = simulate();
+  projChart(sim);
+  if(document.activeElement!==$("das")) $("das").value = inputVal(db.das);
+  if(document.activeElement!==$("burn")) $("burn").value = inputVal(db.burn);
+  $("useDas").checked = db.useDas;
+  const b = sim.b;
+  $("burnNote").textContent = db.burn>0 ? "Usando o gasto por dia que você definiu." :
+    b>0 ? "Gasto por dia calculado pela média dos seus últimos 14 dias: "+brl(b)+"." :
+    "Sem gastos recentes, a previsão considera que você não gasta nada. Defina um gasto por dia para ver algo mais realista.";
+  $("projNote").textContent = "Linha azul: saldo previsto dia a dia. Bolinhas verdes: dinheiro entrando. "+(db.useDas&&db.das?"Já descontei a reserva do DAS.":"");
+
+  const lastNeg = sim.pts.find(p=>p.bal<0);
+  const prevs = $("previsoes"); prevs.innerHTML = "";
+  const row = (a,b2,c)=>{ const r = el("div","row"); r.appendChild(el("span",null,a)); const v = el("span",c||"",b2); v.style.fontWeight="600"; r.appendChild(v); prevs.appendChild(r); };
+  const fimMes = new Date(t.getFullYear(),t.getMonth()+1,0), fimProx = new Date(t.getFullYear(),t.getMonth()+2,0);
+  [fimMes,fimProx].forEach(fd=>{ const i = Math.min(sim.pts.length-1,Math.max(0,diffDays(t,fd))); const v = sim.pts[i].bal;
+    row("Saldo previsto em "+fmtD(sim.pts[i].d), brl(v), v<0?"neg":"pos"); });
+  row("Gasto médio por dia", b>0?brl(b):"—");
+  if(lastNeg) row("O dinheiro acaba em", fmtD(lastNeg.d)+" ("+diffDays(t,lastNeg.d)+" dias)","neg");
+  else row("O dinheiro acaba em","além de "+sim.H+" dias","pos");
+  const menor = sim.pts.reduce((m,p)=>p.bal<m.bal?p:m,sim.pts[0]);
+  row("Ponto mais apertado", fmtD(menor.d)+" · "+brl(menor.bal), menor.bal<0?"neg":"warn");
+
+  const px = $("proximos"); px.innerHTML = "";
+  if(!futuras.length) px.appendChild(el("div","empty","Nada a receber cadastrado."));
+  futuras.forEach(e=>{
+    const li = el("li"), d = el("div","d"); const n = diffDays(t,toDate(e.data));
+    d.append(el("b",null,e.desc),el("span",null,fmtDY(e.data)+" · "+(n<0?"atrasado "+(-n)+" dia(s)":n===0?"hoje":"em "+n+" dia(s)")));
+    li.append(d,el("span","pos",brl(e.valor))); px.appendChild(li);
+  });
+  simular();
+}
+
+/* ---------- ações ---------- */
+$("fGasto").onsubmit = ev=>{
+  ev.preventDefault();
+  const v = parseValor($("gValor").value);
+  if(v===null||v<=0) return alert("Valor inválido.");
+  db.gastos.push({id:uid(),valor:v,desc:$("gDesc").value.trim(),cat:$("gCat").value,data:$("gData").value});
+  $("gValor").value = ""; $("gDesc").value = ""; $("gData").value = iso(today());
+  save(); $("gValor").focus();
+};
+$("fEntrada").onsubmit = ev=>{
+  ev.preventDefault();
+  const v = parseValor($("eValor").value);
+  if(v===null||v<=0) return alert("Valor inválido.");
+  db.entradas.push({id:uid(),valor:v,desc:$("eDesc").value.trim(),data:$("eData").value,status:$("eStatus").value});
+  $("eValor").value = ""; $("eDesc").value = ""; save();
+};
+$("das").onchange = ()=>{ const v = parseValor($("das").value||"0"); db.das = v===null?0:v; save(); };
+$("burn").onchange = ()=>{ const v = parseValor($("burn").value||"0"); db.burn = v===null?0:v; save(); };
+$("useDas").onchange = ()=>{ db.useDas = $("useDas").checked; save(); };
+
+$("bExp").onclick = ()=>{
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));
+  a.download = "caixa-backup-"+iso(today())+".json"; a.click();
+};
+$("bImp").onclick = ()=>$("file").click();
+$("file").onchange = async ()=>{
+  const f = $("file").files[0]; if(!f) return;
+  try{
+    const d = JSON.parse(await f.text());
+    if(!Array.isArray(d.entradas)||!Array.isArray(d.gastos)) throw 0;
+    if(!confirm("Isso substitui os dados atuais. Continuar?")) return;
+    db = {entradas:d.entradas,gastos:d.gastos,das:Number(d.das)||0,burn:Number(d.burn)||0,useDas:d.useDas!==false}; save();
+  }catch(e){ alert("Arquivo inválido."); }
+  $("file").value = "";
+};
+$("bZero").onclick = ()=>{ if(confirm("Apagar TODOS os dados deste aparelho?")){ db = {entradas:[],gastos:[],das:0,burn:0,useDas:true}; save(); } };
+
+/* ---------- posso gastar? ---------- */
+function simular(){
+  const v = parseValor($("simValor").value||"");
+  const out = $("simOut"); out.innerHTML = "";
+  if(v===null||v<=0) return;
+  const s = stats(), depois = s.naMao-v, comDas = depois-(db.das||0);
+  const box = el("div","verdict");
+  if(depois<0){ box.classList.add("no"); box.textContent = "Não dá com o que você tem na mão. Faltariam "+brl(-depois)+" até o próximo recebimento."; }
+  else if(db.das && comDas<0 && s.arec===0){ box.classList.add("mid"); box.textContent = "Dá, mas você ficaria com "+brl(depois)+", menos que a reserva do DAS."; }
+  else { box.classList.add("ok"); box.textContent = "Dá. Você ficaria com "+brl(depois)+" na mão."; }
+  out.appendChild(box);
+  const r = el("div"); r.style.marginTop = "10px";
+  [["Na mão depois",brl(depois)],["Total previsto depois",brl(s.total-v)],["Sobra depois do DAS",brl(s.total-v-(db.das||0))]].forEach(([a,b])=>{
+    const row = el("div","row"); row.append(el("span",null,a),el("span",null,b)); r.appendChild(row); });
+  out.appendChild(r);
+}
+$("simValor").oninput = simular;
+
+/* ---------- calculadora ---------- */
+let ex = "";
+function evalExpr(str){
+  const t = str.replace(/×/g,"*").replace(/÷/g,"/");
+  const m = t.match(/\d*\.?\d+|[+\-*/]/g); if(!m) return null;
+  const tk = [];
+  for(let i=0;i<m.length;i++){
+    if(m[i]==="-" && (i===0 || /[+\-*/]/.test(m[i-1])) && /\d/.test(m[i+1]||"")){ tk.push(-parseFloat(m[i+1])); i++; }
+    else if(/[+\-*/]/.test(m[i])) tk.push(m[i]); else tk.push(parseFloat(m[i]));
+  }
+  if(typeof tk[tk.length-1]!=="number") tk.pop();
+  if(!tk.length || typeof tk[0]!=="number") return null;
+  const p1 = [tk[0]];
+  for(let i=1;i<tk.length;i+=2){
+    const op = tk[i], n = tk[i+1];
+    if(typeof n!=="number") return null;
+    if(op==="*") p1.push(p1.pop()*n);
+    else if(op==="/") { if(n===0) return null; p1.push(p1.pop()/n); }
+    else p1.push(op,n);
+  }
+  let r = p1[0];
+  for(let i=1;i<p1.length;i+=2) r = p1[i]==="+" ? r+p1[i+1] : r-p1[i+1];
+  return Math.round(r*1e8)/1e8;
+}
+const fmtNum = n => n===null ? "—" : n.toLocaleString("pt-BR",{maximumFractionDigits:2});
+function calcShow(){
+  $("cEx").textContent = ex.replace(/\./g,",");
+  const r = evalExpr(ex);
+  $("cRes").textContent = ex ? fmtNum(r) : "0";
+}
+function press(k){
+  if(k==="C") ex = "";
+  else if(k==="⌫") ex = ex.slice(0,-1);
+  else if(k==="="){ const r = evalExpr(ex); if(r!==null) ex = String(r); }
+  else if(k==="%"){ ex = ex.replace(/(\d*\.?\d+)$/,(n)=>String(parseFloat(n)/100)); }
+  else if("+-×÷".includes(k)){
+    if(!ex && k!=="-") return;
+    if(/[+\-×÷]$/.test(ex)) ex = ex.slice(0,-1);
+    ex += k;
+  } else if(k===","){ if(/\d*\.\d*$/.test(ex)) return; ex += /(\d)$/.test(ex)?".":"0."; }
+  else ex += k;
+  calcShow();
+}
+["C","⌫","%","÷","7","8","9","×","4","5","6","-","1","2","3","+","0",",","="].forEach(k=>{
+  const b = el("button",null,k); b.type = "button";
+  if("÷×-+".includes(k)) b.className = "op"; else if(k==="=") b.className = "eq"; else if("C⌫%".includes(k)) b.className = "fn";
+  if(k==="0") b.style.gridColumn = "span 2";
+  b.onclick = ()=>press(k); $("keys").appendChild(b);
+});
+$("cUsar").onclick = ()=>{
+  const r = evalExpr(ex);
+  if(r===null||r<=0) return alert("Faça uma conta com resultado positivo primeiro.");
+  $("gValor").value = String(r).replace(".",","); go("inicio"); $("gDesc").focus();
+};
+
+/* ---------- abas ---------- */
+const TABS = [["inicio","🏠","Início"],["gastos","🧾","Gastos"],["entradas","💵","Entradas"],["previsao","📈","Previsão"],["calc","🧮","Calcular"]];
+function go(id){
+  TABS.forEach(([k])=>{ $("t-"+k).hidden = k!==id; });
+  [...$("nav").children].forEach((b,i)=>b.classList.toggle("on",TABS[i][0]===id));
+  window.scrollTo(0,0);
+}
+TABS.forEach(([k,ic,nm])=>{
+  const b = el("button"); b.type = "button"; b.append(el("span",null,ic),document.createTextNode(nm));
+  b.onclick = ()=>go(k); $("nav").appendChild(b);
+});
+Object.keys(CATS).forEach(c=>{ const o = el("option",null,c); $("gCat").appendChild(o); });
+
+$("gData").value = iso(today()); $("eData").value = iso(today());
+go("inicio"); render(); calcShow();
+</script>
+</body>
+</html>
