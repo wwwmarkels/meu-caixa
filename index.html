@@ -237,6 +237,16 @@ function load(){
     if(d && Array.isArray(d.entradas) && Array.isArray(d.gastos))
       return {entradas:d.entradas,gastos:d.gastos,das:Number(d.das)||0,burn:Number(d.burn)||0,useDas:d.useDas!==false};
   }catch(e){}
+  if(localStorage.getItem(KEY)===null){
+    const d = {entradas:[
+      {id:"e1",desc:"Saldo atual",valor:4234,data:"2026-12-11",status:"Recebido"},
+      {id:"e2",desc:"80% de 1.830",valor:1464,data:"2026-12-24",status:"A receber"},
+      {id:"e3",desc:"Freela",valor:1200,data:"2027-01-05",status:"A receber"},
+      {id:"e4",desc:"PJ de dezembro",valor:5366.67,data:"2027-01-08",status:"A receber"}
+    ],gastos:[],das:900,burn:0,useDas:true};
+    try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}
+    return d;
+  }
   return {entradas:[],gastos:[],das:0,burn:0,useDas:true};
 }
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){alert("Não consegui salvar neste navegador.");} render(); }
